@@ -173,10 +173,28 @@ function GifCard({ ex }) {
   const [error, setError] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const steps = [
+    "Set your position and brace your core before the first rep.",
+    `Perform ${ex.reps} using controlled tempo and full range of motion.`,
+    "Exhale on effort, inhale on return, and keep your neck relaxed.",
+    "Rest 20–40 seconds, then repeat for the next round.",
+  ];
+
+  const precautions = [
+    "Stop immediately if you feel sharp pain, dizziness, or joint instability.",
+    "Keep spine neutral and avoid jerky momentum-based reps.",
+    "Scale down (slower pace / fewer reps) if your form starts breaking.",
+    "Sip water between rounds and avoid holding your breath.",
+  ];
+
   return (
     <div style={{borderBottom:"1px solid rgba(42,51,72,.5)",background:open?"rgba(249,115,22,.03)":"transparent"}}>
-      <div onClick={() => setOpen(o => !o)} style={{display:"flex",gap:12,alignItems:"flex-start",padding:"12px 14px",cursor:"pointer"}}>
-        <div style={{width:110,height:110,borderRadius:12,flexShrink:0,background:"#0d0f14",border:"1px solid #2a3348",overflow:"hidden",position:"relative",display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <div style={{display:"flex",gap:12,alignItems:"flex-start",padding:"12px 14px"}}>
+        <button
+          onClick={() => setOpen(o => !o)}
+          style={{width:110,height:110,borderRadius:12,flexShrink:0,background:"#0d0f14",border:"1px solid #2a3348",overflow:"hidden",position:"relative",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}
+          aria-label={`Toggle full view for ${ex.name}`}
+        >
           {!loaded && !error && (
             <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6}}>
               <div style={{width:22,height:22,border:"3px solid #2a3348",borderTop:"3px solid #f97316",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
@@ -196,19 +214,45 @@ function GifCard({ ex }) {
             onError={() => setError(true)}
             style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",display:loaded?"block":"none"}}
           />
-        </div>
+        </button>
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:4,marginBottom:6}}>
             <span style={{fontWeight:700,color:"#fff",fontSize:14,lineHeight:1.3}}>{ex.name}</span>
-            <span style={{fontSize:13,color:"#64748b",flexShrink:0,marginTop:2}}>{open?"▲":"▼"}</span>
+            <button
+              onClick={() => setOpen(o => !o)}
+              style={{fontSize:12,color:"#94a3b8",flexShrink:0,marginTop:1,background:"transparent",border:"1px solid #2a3348",borderRadius:7,padding:"3px 8px",cursor:"pointer"}}
+            >
+              {open ? "Hide details" : "Show details"}
+            </button>
           </div>
           <div style={{marginBottom:7,flexWrap:"wrap"}}>{ex.tags.map(t => <Tag key={t} label={t}/>)}</div>
           <span style={{display:"inline-block",background:"rgba(249,115,22,.12)",border:"1px solid rgba(249,115,22,.3)",color:"#f97316",borderRadius:8,padding:"4px 12px",fontSize:13,fontWeight:800}}>{ex.reps}</span>
         </div>
       </div>
       {open && (
-        <div style={{margin:"0 14px 14px 136px",background:"rgba(249,115,22,.07)",border:"1px solid rgba(249,115,22,.2)",borderRadius:10,padding:"10px 14px",fontSize:13,color:"#fdba74",lineHeight:1.6}}>
-          💡 <strong style={{color:"#fb923c"}}>Form tip:</strong> {ex.tip}
+        <div style={{margin:"0 14px 14px",background:"rgba(249,115,22,.07)",border:"1px solid rgba(249,115,22,.2)",borderRadius:10,padding:12}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:14,alignItems:"start"}}>
+            <div style={{height:220,borderRadius:10,overflow:"hidden",border:"1px solid #2a3348",background:"#0d0f14"}}>
+              <img src={ex.gif} alt={`${ex.name} full view`} style={{width:"100%",height:"100%",objectFit:"cover"}} />
+            </div>
+            <div style={{display:"grid",gap:10}}>
+              <div style={{fontSize:13,color:"#fdba74",lineHeight:1.6}}>
+                💡 <strong style={{color:"#fb923c"}}>Form tip:</strong> {ex.tip}
+              </div>
+              <div>
+                <div style={{fontSize:11,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",color:"#fb923c",marginBottom:6}}>Steps</div>
+                <ol style={{paddingLeft:18,color:"#e2e8f0",fontSize:12,lineHeight:1.6}}>
+                  {steps.map((step, idx) => <li key={idx}>{step}</li>)}
+                </ol>
+              </div>
+              <div>
+                <div style={{fontSize:11,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",color:"#fb923c",marginBottom:6}}>Precautions</div>
+                <ul style={{paddingLeft:18,color:"#cbd5e1",fontSize:12,lineHeight:1.6}}>
+                  {precautions.map((point, idx) => <li key={idx}>{point}</li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
